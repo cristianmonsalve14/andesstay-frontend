@@ -413,8 +413,14 @@ button {
     padding: 0.9rem 1rem;
   }
 
-  .nav-actions .ghost {
-    display: none;
+  .nav-actions {
+    gap: 0.4rem;
+  }
+
+  .ghost,
+  .solid {
+    padding: 0.55rem 0.85rem;
+    font-size: 0.85rem;
   }
 
   .hero-copy {

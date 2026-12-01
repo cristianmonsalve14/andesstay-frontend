@@ -86,7 +86,7 @@
             />
           </label>
           <p class="hint-link">
-            Como Operador puedes crear reservas de recepción (alta). Luego cambias el estado en el tablero.
+            Registra la reserva del huésped aquí. Después podrás avanzar su estado en el listado.
           </p>
         }
 
@@ -128,9 +128,6 @@
           <div class="panel bad">
             <h2>No se pudo completar la reserva</h2>
             <p>{{ r.message }}</p>
-            @if (r.httpStatus) {
-              <p class="meta">HTTP {{ r.httpStatus }} · {{ r.path }}</p>
-            }
           </div>
         }
       }
