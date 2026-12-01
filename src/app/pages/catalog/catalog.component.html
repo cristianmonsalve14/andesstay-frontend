@@ -18,7 +18,7 @@
         } @else if (isStaff()) {
           Consulta disponibilidad y registra reservas de recepción sobre unidades reales.
         } @else {
-          Fotos, ubicación, amenities y tarifa por noche — elige y reserva.
+          Fotos, ubicación, comodidades y tarifa por noche — elige y reserva.
         }
       </p>
     </div>
@@ -77,7 +77,7 @@
           <input name="imageUrl" [(ngModel)]="formImageUrl" placeholder="https://… o /photos/cabin-1.png" />
         </label>
         <label class="wide">
-          Amenities (separadas por comas)
+          Comodidades (separadas por comas)
           <input name="amenities" [(ngModel)]="formAmenities" placeholder="Wifi, Chimenea, Terraza" />
         </label>
         <label class="wide">
@@ -187,7 +187,7 @@
                   routerLink="/reservas/nueva"
                   [queryParams]="reserveQuery(row)"
                 >
-                  Reservar esta unidad
+                  Reservar esta cabaña
                 </a>
               }
             </div>
@@ -216,7 +216,7 @@
   } @else if (result()?.status === 'forbidden') {
     <div class="panel warn">
       <h2>Acceso restringido</h2>
-      <p>{{ result()?.message || 'No tienes permisos para ver el catálogo operativo.' }}</p>
+      <p>{{ result()?.message || 'No tienes permiso para ver las cabañas en este momento.' }}</p>
       <p><a routerLink="/reservas">Ir a reservas</a></p>
     </div>
   } @else if (result()?.status === 'unauthorized') {

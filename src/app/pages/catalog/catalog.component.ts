@@ -240,7 +240,7 @@ export class CatalogComponent implements OnInit {
     this.formBedrooms = numberFieldOf(row, ['bedrooms']);
     this.formBathrooms = numberFieldOf(row, ['bathrooms']);
     this.editHint.set(
-      `Editando ${this.formName || this.formCode}. Reenvía siempre la ficha (ubicación, foto, amenities) para no borrarla en el API.`,
+      `Editando ${this.formName || this.formCode}. Completa ubicación, foto y comodidades para no perder esos datos al guardar.`,
     );
     this.clearFeedback();
     queueMicrotask(() => {
@@ -297,7 +297,7 @@ export class CatalogComponent implements OnInit {
       await this.load();
     } else if (res.httpStatus === 400 && this.hasProfileFields(body)) {
       res.message =
-        `${res.message} Si el catálogo aún no tiene CAT-01 mergeado, prueba sin los campos nuevos o espera el merge de Héctor.`;
+        `${res.message} Si falla el guardado, prueba solo con código, nombre y tarifa, o vuelve a intentar más tarde.`;
     }
     this.actionResult.set(res);
   }

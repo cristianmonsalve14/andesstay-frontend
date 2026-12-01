@@ -31,13 +31,13 @@ export class LandingComponent {
     },
     {
       title: 'Reserva segura',
-      text: 'Acceso con Microsoft Entra ID: tu cuenta protegida, sin contraseñas inventadas en formularios frágiles.',
+      text: 'Tu cuenta y tus datos protegidos, con la confirmación de tu reserva clara en cada paso.',
       image: '/photos/cabin-3.png',
     },
   ];
 
   readonly steps = [
-    { n: '01', title: 'Explora el catálogo', text: 'Fotos, amenities y tarifas por noche.' },
+    { n: '01', title: 'Explora el catálogo', text: 'Fotos, comodidades y tarifas por noche.' },
     { n: '02', title: 'Elige tu estadía', text: 'Fechas, huéspedes y la cabaña ideal.' },
     { n: '03', title: 'Llega y descansa', text: 'Confirmación clara y preparación del alojamiento.' },
   ];
@@ -52,7 +52,7 @@ export class LandingComponent {
   }
 
   private startAuth(prompt: 'login' | 'create'): void {
-    this.status.set(prompt === 'create' ? 'Abriendo registro Microsoft…' : 'Abriendo inicio de sesión…');
+    this.status.set(prompt === 'create' ? 'Abriendo registro…' : 'Abriendo inicio de sesión…');
     this.msal.instance.setActiveAccount(null);
     this.msal
       .loginRedirect({

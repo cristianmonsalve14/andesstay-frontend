@@ -24,19 +24,19 @@ export class LoginComponent implements OnInit {
 
     if (reason === 'roles') {
       this.hint.set(
-        `Entraste como ${who}, pero esa cuenta no trae App roles (Admin/Operador/Cliente/Auditor). Debes elegir andesstay.admin@proyectomonsalve.onmicrosoft.com (u otro usuario de prueba del tenant). Si ya es ese usuario, falta asignarle el App role en Entra → Enterprise applications → AndesStay → Users and groups.`,
+        `Entraste como ${who}, pero esa cuenta aún no tiene un perfil asignado en AndesStay. Ingresa con otra cuenta o pide acceso al administrador.`,
       );
     } else if (reason === 'forbidden') {
       this.hint.set('Tu usuario no tiene permiso para esa pantalla.');
     } else if (account && !rolesFromAccount(account).length) {
       this.hint.set(
-        `Sesión detectada (${who}) sin roles. Pulsa Continuar y elige andesstay.admin@proyectomonsalve.onmicrosoft.com.`,
+        `Detectamos una sesión (${who}) sin perfil asignado. Pulsa Continuar para ingresar con otra cuenta.`,
       );
     }
   }
 
   async login(): Promise<void> {
-    this.hint.set('Redirigiendo a Microsoft…');
+    this.hint.set('Redirigiendo al inicio de sesión…');
 
     // Sesión local sin roles + SSO silencioso: parece que el botón “no hace nada”.
     const stale = this.msal.instance
@@ -60,7 +60,7 @@ export class LoginComponent implements OnInit {
           this.hint.set(
             msg.includes('interaction_in_progress')
               ? 'Hay un login a medias. Recarga la página (F5) y vuelve a intentar.'
-              : `No se pudo abrir Microsoft: ${msg}`,
+              : 'No se pudo iniciar sesión. Intenta de nuevo en unos minutos.',
           );
         },
       });
