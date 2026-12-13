@@ -86,9 +86,15 @@ export class DashboardComponent implements OnInit {
   readonly inStayCount = signal(0);
   readonly deskLoading = signal(false);
   readonly recentRows = signal<Record<string, unknown>[]>([]);
+  readonly guestUnits = signal<Record<string, unknown>[]>([]);
+  readonly guestReservations = signal<Record<string, unknown>[]>([]);
+  readonly guestLoading = signal(false);
 
   ngOnInit(): void {
     void this.loadMe();
+    if (this.isGuest()) {
+      void this.loadGuest();
+    }
     if (this.isStaffDesk()) {
       void this.loadDesk();
     }
@@ -113,6 +119,30 @@ export class DashboardComponent implements OnInit {
       return `${inn} → ${out}`;
     }
     return inn || out || '—';
+  }
+
+  unitTitle(row: Record<string, unknown>): string {
+    return fieldOf(row, ['name', 'nombre', 'title', 'code']) || 'Cabaña AndesStay';
+  }
+
+  unitLocation(row: Record<string, unknown>): string {
+    return fieldOf(row, ['location', 'ubicacion', 'ubicación']) || 'Cajón del Maipo';
+  }
+
+  unitRate(row: Record<string, unknown>): string {
+    const raw = fieldOf(row, ['rate', 'tarifa', 'price', 'precio', 'nightlyRate']);
+    if (!raw) {
+      return '';
+    }
+    const value = Number(raw);
+    if (!Number.isFinite(value)) {
+      return raw;
+    }
+    return new Intl.NumberFormat('es-CL', {
+      style: 'currency',
+      currency: 'CLP',
+      maximumFractionDigits: 0,
+    }).format(value);
   }
 
   private async loadMe(): Promise<void> {
@@ -175,6 +205,29 @@ export class DashboardComponent implements OnInit {
       }
     } finally {
       this.deskLoading.set(false);
+    }
+  }
+
+  private async loadGuest(): Promise<void> {
+    this.guestLoading.set(true);
+    try {
+      const [units, reservations] = await Promise.all([
+        this.api.catalogUnits(),
+        this.api.reservations(),
+      ]);
+      if (units.status === 'ok') {
+        this.guestUnits.set(units.items.filter((row) => {
+          const value = Object.entries(row).find(([key]) =>
+            ['available', 'disponible', 'disponibilidad'].includes(key.toLowerCase()),
+          )?.[1];
+          return value !== false && value !== 'false' && value !== 'no';
+        }).slice(0, 3));
+      }
+      if (reservations.status === 'ok') {
+        this.guestReservations.set(reservations.items.slice(0, 3));
+      }
+    } finally {
+      this.guestLoading.set(false);
     }
   }
 }
