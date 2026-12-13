@@ -18,18 +18,43 @@
         } @else if (isStaff()) {
           Consulta disponibilidad y registra reservas de recepción sobre unidades reales.
         } @else {
-          Fotos, ubicación, comodidades y tarifa por noche — elige y reserva.
+          Fotos, ubicación, comodidades y tarifa por noche: elige y reserva.
         }
       </p>
     </div>
   </section>
 
+  @if (!canManage()) {
+    <section class="catalog-discovery" aria-label="Buscar cabañas">
+      <div class="discovery-heading">
+        <div>
+          <p class="section-kicker">Encuentra tu estadía</p>
+          <h2>Explora el catálogo</h2>
+        </div>
+        @if (searchTerm || guestsFilter) {
+          <button type="button" class="clear-filters" (click)="resetFilters()">Limpiar filtros</button>
+        }
+      </div>
+      <div class="discovery-fields">
+        <label>
+          <span>Buscar</span>
+          <input name="catalogSearch" [(ngModel)]="searchTerm" placeholder="Nombre, ubicación o comodidad" />
+        </label>
+        <label>
+          <span>Huéspedes</span>
+          <select name="guestsFilter" [(ngModel)]="guestsFilter">
+            <option [ngValue]="null">Cualquiera</option>
+            <option [ngValue]="2">2 huéspedes</option>
+            <option [ngValue]="4">4 huéspedes</option>
+            <option [ngValue]="6">6 huéspedes</option>
+          </select>
+        </label>
+      </div>
+    </section>
+  }
+
   @if (canManage()) {
-    <section
-      id="catalog-admin-panel"
-      class="admin-panel"
-      [class.editing]="!!editingId()"
-    >
+    <section id="catalog-admin-panel" class="admin-panel" [class.editing]="!!editingId()">
       <div class="admin-head">
         <div>
           <p class="section-kicker">Administración</p>
@@ -44,53 +69,18 @@
       </div>
 
       <form class="admin-form" (ngSubmit)="submitUnit()">
-        <label>
-          Código
-          <input name="code" [(ngModel)]="formCode" placeholder="U-101" required />
-        </label>
-        <label>
-          Nombre
-          <input name="name" [(ngModel)]="formName" placeholder="Suite Cordillera" required />
-        </label>
-        <label>
-          Tarifa (CLP)
-          <input name="rate" type="number" min="1" step="1000" [(ngModel)]="formRate" required />
-        </label>
-        <label>
-          Ubicación
-          <input name="location" [(ngModel)]="formLocation" placeholder="Cajón del Maipo" />
-        </label>
-        <label>
-          Huéspedes máx.
-          <input name="maxGuests" type="number" min="1" [(ngModel)]="formMaxGuests" />
-        </label>
-        <label>
-          Habitaciones
-          <input name="bedrooms" type="number" min="1" [(ngModel)]="formBedrooms" />
-        </label>
-        <label>
-          Baños
-          <input name="bathrooms" type="number" min="1" [(ngModel)]="formBathrooms" />
-        </label>
-        <label class="wide">
-          URL de foto
-          <input name="imageUrl" [(ngModel)]="formImageUrl" placeholder="https://… o /photos/cabin-1.png" />
-        </label>
-        <label class="wide">
-          Comodidades (separadas por comas)
-          <input name="amenities" [(ngModel)]="formAmenities" placeholder="Wifi, Chimenea, Terraza" />
-        </label>
-        <label class="wide">
-          Descripción
-          <textarea name="description" rows="3" [(ngModel)]="formDescription" placeholder="Vista a la cordillera, cocina equipada…"></textarea>
-        </label>
-        <label class="check">
-          <input name="available" type="checkbox" [(ngModel)]="formAvailable" />
-          Disponible para reserva
-        </label>
-        <button type="submit" [disabled]="saving()">
-          {{ saving() ? 'Guardando…' : editingId() ? 'Guardar cambios' : 'Crear unidad' }}
-        </button>
+        <label>Código<input name="code" [(ngModel)]="formCode" placeholder="U-101" required /></label>
+        <label>Nombre<input name="name" [(ngModel)]="formName" placeholder="Suite Cordillera" required /></label>
+        <label>Tarifa (CLP)<input name="rate" type="number" min="1" step="1000" [(ngModel)]="formRate" required /></label>
+        <label>Ubicación<input name="location" [(ngModel)]="formLocation" placeholder="Cajón del Maipo" /></label>
+        <label>Huéspedes máx.<input name="maxGuests" type="number" min="1" [(ngModel)]="formMaxGuests" /></label>
+        <label>Habitaciones<input name="bedrooms" type="number" min="1" [(ngModel)]="formBedrooms" /></label>
+        <label>Baños<input name="bathrooms" type="number" min="1" [(ngModel)]="formBathrooms" /></label>
+        <label class="wide">URL de foto<input name="imageUrl" [(ngModel)]="formImageUrl" placeholder="https://… o /photos/cabin-1.png" /></label>
+        <label class="wide">Comodidades (separadas por comas)<input name="amenities" [(ngModel)]="formAmenities" placeholder="Wifi, Chimenea, Terraza" /></label>
+        <label class="wide">Descripción<textarea name="description" rows="3" [(ngModel)]="formDescription" placeholder="Vista a la cordillera, cocina equipada…"></textarea></label>
+        <label class="check"><input name="available" type="checkbox" [(ngModel)]="formAvailable" />Disponible para reserva</label>
+        <button type="submit" [disabled]="saving()">{{ saving() ? 'Guardando…' : editingId() ? 'Guardar cambios' : 'Crear unidad' }}</button>
       </form>
 
       @if (actionResult(); as ar) {
@@ -109,91 +99,71 @@
     <p class="panel muted">Cargando catálogo…</p>
   } @else if (result()?.status === 'ok') {
     @if ((result()?.items?.length ?? 0) > 0) {
-      <div class="cards">
-        @for (row of result()!.items; track idOf(row) || $index; let card = $index) {
-          <article class="unit">
-            <div class="gallery">
-              <div class="photo">
-                <img [src]="photoOf(row, card)" [alt]="titleOf(row) + ' — ' + photoLabel(row, card)" />
-                <span class="shot-label">{{ photoLabel(row, card) }}</span>
-                @if (availabilityLabel(row)) {
-                  <span class="avail" [class.busy]="availableOf(row) === false">{{ availabilityLabel(row) }}</span>
-                }
-                <div class="nav">
-                  <button type="button" class="nav-btn" (click)="prevPhoto(row, card, $event)" aria-label="Foto anterior">‹</button>
-                  <button type="button" class="nav-btn" (click)="nextPhoto(row, card, $event)" aria-label="Foto siguiente">›</button>
+      @if (filteredItems(result()!.items).length === 0) {
+        <p class="panel discovery-empty">No encontramos cabañas con esos filtros. Prueba otra búsqueda o limpia los filtros.</p>
+      } @else {
+        <div class="cards">
+          @for (row of filteredItems(result()!.items); track idOf(row) || $index; let card = $index) {
+            <article class="unit">
+              <div class="gallery">
+                <div class="photo">
+                  <img [src]="photoOf(row, card)" [alt]="titleOf(row) + ' — ' + photoLabel(row, card)" />
+                  <span class="shot-label">{{ photoLabel(row, card) }}</span>
+                  @if (availabilityLabel(row)) {
+                    <span class="avail" [class.busy]="availableOf(row) === false">{{ availabilityLabel(row) }}</span>
+                  }
+                  <div class="nav">
+                    <button type="button" class="nav-btn" (click)="prevPhoto(row, card, $event)" aria-label="Foto anterior">‹</button>
+                    <button type="button" class="nav-btn" (click)="nextPhoto(row, card, $event)" aria-label="Foto siguiente">›</button>
+                  </div>
+                </div>
+                <div class="thumbs" role="list">
+                  @for (shot of galleryOf(row, card); track shot.src; let s = $index) {
+                    <button type="button" class="thumb" [class.active]="isActiveShot(card, s)" (click)="selectPreview(card, s, $event)" [attr.aria-label]="'Ver ' + shot.label">
+                      <img [src]="shot.src" [alt]="shot.label" />
+                      <span>{{ shot.label }}</span>
+                    </button>
+                  }
                 </div>
               </div>
-              <div class="thumbs" role="list">
-                @for (shot of galleryOf(row, card); track shot.src; let s = $index) {
-                  <button
-                    type="button"
-                    class="thumb"
-                    [class.active]="isActiveShot(card, s)"
-                    (click)="selectPreview(card, s, $event)"
-                    [attr.aria-label]="'Ver ' + shot.label"
-                  >
-                    <img [src]="shot.src" [alt]="shot.label" />
-                    <span>{{ shot.label }}</span>
-                  </button>
+              <div class="body">
+                <h2>{{ titleOf(row) }}</h2>
+                @if (locationOf(row)) {
+                  <p class="place">{{ locationOf(row) }}</p>
+                }
+                @if (canManage() && codeOf(row)) {
+                  <p class="meta">Código {{ codeOf(row) }}</p>
+                }
+                <p class="facts">
+                  @if (guestsOf(row)) { <span>{{ guestsOf(row) }}</span> }
+                  @if (roomsOf(row)) { <span>{{ roomsOf(row) }}</span> }
+                </p>
+                @if (descriptionOf(row)) {
+                  <p class="desc">{{ descriptionOf(row) }}</p>
+                }
+                @if (amenitiesOf(row).length) {
+                  <ul class="chips">
+                    @for (item of amenitiesOf(row); track item) { <li>{{ item }}</li> }
+                  </ul>
+                }
+                @if (isGuest() && mountainTip(row)) {
+                  <p class="tip">{{ mountainTip(row) }}</p>
+                }
+                @if (rateOf(row)) {
+                  <p class="rate"><strong>{{ rateOf(row) }}</strong> / noche</p>
+                }
+                @if (canManage()) {
+                  <button type="button" class="edit-btn" (click)="startEdit(row)">Editar</button>
+                } @else if (isStaff()) {
+                  <a class="cta" routerLink="/reservas/nueva" [queryParams]="reserveQuery(row)">Registrar reserva</a>
+                } @else {
+                  <a class="cta" routerLink="/reservas/nueva" [queryParams]="reserveQuery(row)">Reservar esta cabaña</a>
                 }
               </div>
-            </div>
-            <div class="body">
-              <h2>{{ titleOf(row) }}</h2>
-              @if (locationOf(row)) {
-                <p class="place">{{ locationOf(row) }}</p>
-              }
-              @if (canManage() && codeOf(row)) {
-                <p class="meta">Código {{ codeOf(row) }}</p>
-              }
-              <p class="facts">
-                @if (guestsOf(row)) {
-                  <span>{{ guestsOf(row) }}</span>
-                }
-                @if (roomsOf(row)) {
-                  <span>{{ roomsOf(row) }}</span>
-                }
-              </p>
-              @if (descriptionOf(row)) {
-                <p class="desc">{{ descriptionOf(row) }}</p>
-              }
-              @if (amenitiesOf(row).length) {
-                <ul class="chips">
-                  @for (item of amenitiesOf(row); track item) {
-                    <li>{{ item }}</li>
-                  }
-                </ul>
-              }
-              @if (isGuest() && mountainTip(row)) {
-                <p class="tip">{{ mountainTip(row) }}</p>
-              }
-              @if (rateOf(row)) {
-                <p class="rate"><strong>{{ rateOf(row) }}</strong> / noche</p>
-              }
-              @if (canManage()) {
-                <button type="button" class="edit-btn" (click)="startEdit(row)">Editar</button>
-              } @else if (isStaff()) {
-                <a
-                  class="cta"
-                  routerLink="/reservas/nueva"
-                  [queryParams]="reserveQuery(row)"
-                >
-                  Registrar reserva
-                </a>
-              } @else {
-                <a
-                  class="cta"
-                  routerLink="/reservas/nueva"
-                  [queryParams]="reserveQuery(row)"
-                >
-                  Reservar esta cabaña
-                </a>
-              }
-            </div>
-          </article>
-        }
-      </div>
+            </article>
+          }
+        </div>
+      }
     } @else {
       <p class="panel">Todavía no hay unidades publicadas. Así se verá el inventario:</p>
       <div class="cards">

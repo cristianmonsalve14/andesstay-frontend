@@ -48,6 +48,9 @@ export class CatalogComponent implements OnInit {
   formBedrooms: number | null = null;
   formBathrooms: number | null = null;
 
+  searchTerm = '';
+  guestsFilter: number | null = null;
+
   ngOnInit(): void {
     const roles = rolesFromAccount(this.msal.instance.getActiveAccount());
     this.canManage.set(canManageCatalog(roles));
@@ -336,6 +339,32 @@ export class CatalogComponent implements OnInit {
 
   private async load(): Promise<void> {
     this.result.set(await this.api.catalogUnits());
+  }
+
+  filteredItems(items: Record<string, unknown>[]): Record<string, unknown>[] {
+    const term = this.searchTerm.trim().toLowerCase();
+    return items.filter((row) => {
+      const guests = numberFieldOf(row, ['maxGuests', 'max_guests', 'guests']) || 2;
+      const matchesGuests = !this.guestsFilter || guests >= this.guestsFilter;
+      if (!matchesGuests) {
+        return false;
+      }
+      if (!term) {
+        return true;
+      }
+      const searchable = [
+        this.titleOf(row),
+        this.locationOf(row),
+        this.descriptionOf(row),
+        ...this.amenitiesOf(row),
+      ].join(' ').toLowerCase();
+      return searchable.includes(term);
+    });
+  }
+
+  resetFilters(): void {
+    this.searchTerm = '';
+    this.guestsFilter = null;
   }
 }
 
