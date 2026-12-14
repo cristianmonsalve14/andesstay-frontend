@@ -2,7 +2,6 @@ import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MsalService } from '@azure/msal-angular';
 import { environment } from '../../../environments/environment';
-import { UNIT_PHOTOS } from '../../ui/photos';
 
 @Component({
   selector: 'app-landing',
@@ -15,7 +14,7 @@ export class LandingComponent {
   private readonly msal = inject(MsalService);
 
   readonly year = new Date().getFullYear();
-  readonly gallery = UNIT_PHOTOS;
+  readonly gallery = ['/photos/cabin-4.jpg', '/photos/cabin-2.png', '/photos/cabin-6.jpg'] as const;
   readonly status = signal('');
 
   readonly highlights = [

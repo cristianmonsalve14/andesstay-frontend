@@ -39,18 +39,18 @@
         </div>
       } @else if (guestUnits().length) {
         <div class="guest-stays">
-          @for (unit of guestUnits(); track unitTitle(unit); let i = $index) {
+          @for (unit of guestUnits(); track unit['id'] || unit['unitId'] || unitTitle(unit); let i = $index) {
             <article class="stay-card">
               <div class="stay-photo">
-                <img [src]="i === 0 ? '/photos/cabin-1.png' : i === 1 ? '/photos/cabin-2.png' : '/photos/cabin-3.png'" [alt]="unitTitle(unit)" />
+                <img [src]="unitPhotoOf(unit, i)" [alt]="unitTitle(unit)" />
                 <span>Disponible</span>
               </div>
               <div class="stay-body">
                 <p class="stay-location">{{ unitLocation(unit) }}</p>
                 <h3>{{ unitTitle(unit) }}</h3>
                 <div class="stay-meta">
-                  <span>Hasta 4 huéspedes</span>
-                  <span>Vista cordillera</span>
+                  <span>{{ unitGuests(unit) }}</span>
+                  <span>{{ unitHighlight(unit) }}</span>
                 </div>
                 <div class="stay-bottom">
                   <p><strong>{{ unitRate(unit) }}</strong> <span>/ noche</span></p>

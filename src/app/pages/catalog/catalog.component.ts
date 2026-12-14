@@ -235,8 +235,8 @@ export class CatalogComponent implements OnInit {
     const rateRaw = fieldOf(row, ['rate', 'tarifa', 'price', 'precio', 'nightlyRate']);
     this.formRate = Number(rateRaw) || 100000;
     this.formAvailable = this.availableOf(row) ?? true;
-    this.formDescription = this.descriptionOf(row);
-    this.formLocation = this.locationOf(row);
+    this.formDescription = fieldOf(row, ['description', 'descripcion', 'descripción']);
+    this.formLocation = fieldOf(row, ['location', 'ubicacion', 'ubicación']);
     this.formMaxGuests = numberFieldOf(row, ['maxGuests', 'max_guests']);
     this.formImageUrl = fieldOf(row, ['imageUrl', 'image_url', 'photo', 'image']);
     this.formAmenities = fieldOf(row, ['amenities']);

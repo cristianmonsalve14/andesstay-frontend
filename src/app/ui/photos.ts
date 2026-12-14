@@ -2,6 +2,9 @@ export const UNIT_PHOTOS = [
   '/photos/cabin-1.png',
   '/photos/cabin-2.png',
   '/photos/cabin-3.png',
+  '/photos/cabin-4.jpg',
+  '/photos/cabin-5.jpg',
+  '/photos/cabin-6.jpg',
   '/photos/hero.png',
 ] as const;
 
@@ -43,6 +46,30 @@ export const SHOWCASE = [
     meta: 'Living amplio · estacionamiento',
     photo: '/photos/cabin-3.png',
     nightlyRate: 150000,
+  },
+  {
+    id: 40,
+    title: 'Domo Mirador Maipo',
+    subtitle: 'Cajón del Maipo · 2 huéspedes',
+    meta: 'Tinaja privada · terraza · chimenea',
+    photo: '/photos/cabin-4.jpg',
+    nightlyRate: 135000,
+  },
+  {
+    id: 50,
+    title: 'Cabaña Piedra y Nieve',
+    subtitle: 'San Alfonso · 4 huéspedes',
+    meta: 'Calefacción · cocina · vista cordillera',
+    photo: '/photos/cabin-5.jpg',
+    nightlyRate: 140000,
+  },
+  {
+    id: 60,
+    title: 'Refugio Altos del Yeso',
+    subtitle: 'Embalse El Yeso · 6 huéspedes',
+    meta: '3 habitaciones · chimenea · parrilla',
+    photo: '/photos/cabin-6.jpg',
+    nightlyRate: 175000,
   },
 ] as const;
 
