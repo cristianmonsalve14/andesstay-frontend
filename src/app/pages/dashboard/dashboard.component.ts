@@ -5,7 +5,7 @@ import { MsalService } from '@azure/msal-angular';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { BffApiService } from '../../api/bff-api.service';
-import { fieldOf } from '../../api/unit-profile';
+import { amenitiesList, fieldOf, numberFieldOf } from '../../api/unit-profile';
 import {
   canCreateReservation,
   canOperateCatalog,
@@ -13,6 +13,7 @@ import {
   rolesFromAccount,
 } from '../../auth/role.util';
 import { AppShellComponent } from '../../layout/app-shell.component';
+import { unitPhoto } from '../../ui/photos';
 
 type MePayload = Record<string, unknown>;
 
@@ -145,6 +146,19 @@ export class DashboardComponent implements OnInit {
     }).format(value);
   }
 
+  unitPhotoOf(row: Record<string, unknown>, index: number): string {
+    return unitPhoto(index, row);
+  }
+
+  unitGuests(row: Record<string, unknown>): string {
+    const guests = numberFieldOf(row, ['maxGuests', 'max_guests', 'guests']) || 2;
+    return `Hasta ${guests} huéspedes`;
+  }
+
+  unitHighlight(row: Record<string, unknown>): string {
+    return amenitiesList(row)[0] || 'Vista cordillera';
+  }
+
   private async loadMe(): Promise<void> {
     const account =
       this.msal.instance.getActiveAccount() ?? this.msal.instance.getAllAccounts()[0] ?? null;
@@ -170,6 +184,8 @@ export class DashboardComponent implements OnInit {
             this.bffRoles.set(pickRoles(body));
             if (canOperateCatalog(this.roles())) {
               void this.loadDesk();
+            } else if (isCliente(this.roles()) && !this.guestUnits().length && !this.guestLoading()) {
+              void this.loadGuest();
             }
           },
           error: (_err: HttpErrorResponse) => {
@@ -221,7 +237,7 @@ export class DashboardComponent implements OnInit {
             ['available', 'disponible', 'disponibilidad'].includes(key.toLowerCase()),
           )?.[1];
           return value !== false && value !== 'false' && value !== 'no';
-        }).slice(0, 3));
+        }).slice(0, 6));
       }
       if (reservations.status === 'ok') {
         this.guestReservations.set(reservations.items.slice(0, 3));
