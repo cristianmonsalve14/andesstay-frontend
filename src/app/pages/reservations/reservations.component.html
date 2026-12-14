@@ -36,6 +36,9 @@
                 }
                 <h2>{{ titleOf(row) }}</h2>
                 <p>{{ datesOf(row) }}</p>
+                @if (guidanceOf(row)) {
+                  <p class="guidance">{{ guidanceOf(row) }}</p>
+                }
                 @if (guestsOf(row)) {
                   <p>{{ guestsOf(row) }}</p>
                 }

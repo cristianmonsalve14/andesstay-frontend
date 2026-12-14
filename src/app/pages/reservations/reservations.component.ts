@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { MsalService } from '@azure/msal-angular';
 import { BffApiService, BffCallResult } from '../../api/bff-api.service';
 import { PreparationStatus, preparationOf } from '../../api/unit-profile';
+import { guestGuidance } from './guest-guidance';
 import {
   canManageReservationStatus,
   isCliente,
@@ -136,6 +137,12 @@ export class ReservationsComponent implements OnInit {
 
   isCabinReady(row: Record<string, unknown>): boolean {
     return this.preparationOf(row) === 'READY';
+  }
+
+  /** Texto de acompañamiento para el huésped; nunca expone la preparación interna. */
+  guidanceOf(row: Record<string, unknown>): string {
+    const checkIn = field(row, ['checkInDate', 'checkIn', 'check_in', 'from', 'inicio', 'startDate']);
+    return guestGuidance(this.statusOf(row), this.preparationOf(row), checkIn);
   }
 
   canEditPreparation(row: Record<string, unknown>): boolean {
